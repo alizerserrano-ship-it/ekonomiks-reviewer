@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ekonomiks Master Reviewer</title>
+<style>
+  :root { --bg:#f4f7fb; --card:#fff; --text:#1e293b; --muted:#64748b; --pri:#2563eb; --ok:#16a34a; --err:#dc2626; --bdr:#e2e8f0; --hi:#eff6ff; }
+  body.dark { --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --pri:#3b82f6; --bdr:#334155; --hi:#1e3a8a; }
+  * { box-sizing:border-box; font-family:system-ui,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.55; }
+  header { background:linear-gradient(135deg,#1e3a8a,#2563eb); color:#fff; padding:1.2rem; text-align:center; }
+  .btn-sm { background:rgba(255,255,255,.2); color:#fff; border:1px solid rgba(255,255,255,.4); padding:.35rem .85rem; border-radius:20px; cursor:pointer; margin:.2rem; }
+  nav { display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem; padding:.75rem; background:var(--card); border-bottom:1px solid var(--bdr); position:sticky; top:0; z-index:9; }
+  .tab { padding:.5rem .9rem; border:1px solid var(--bdr); background:var(--bg); color:var(--text); border-radius:8px; cursor:pointer; font-weight:600; }
+  .tab.active { background:var(--pri); color:#fff; }
+  main { max-width:1040px; margin:1rem auto; padding:0 1rem 3rem; }
+  .sec { display:none; } .sec.active { display:block; }
+  .card { background:var(--card); border:1px solid var(--bdr); border-radius:12px; padding:1.15rem; margin-bottom:1rem; }
+  .btn { background:var(--pri); color:#fff; border:none; padding:.5rem .95rem; border-radius:8px; cursor:pointer; font-weight:600; margin:.2rem; }
+  .btn.ok { background:var(--ok); } .btn.out { background:transparent; color:var(--pri); border:1px solid var(--pri); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:.8rem; }
+  .box { background:var(--bg); border-left:4px solid var(--pri); padding:.8rem; border-radius:8px; }
+  .box.g { border-left-color:var(--ok); } .box.r { border-left-color:var(--err); }
+  table { width:100%; border-collapse:collapse; margin-top:.6rem; font-size:.85rem; }
+  th, td { border:1px solid var(--bdr); padding:.45rem; } th { background:var(--pri); color:#fff; }
+  input, select { padding:.4rem; border:1px solid var(--bdr); border-radius:6px; background:var(--bg); color:var(--text); font-weight:600; }
+  .fc { background:var(--card); border:2px solid var(--pri); border-radius:16px; min-height:190px; padding:1.5rem; display:flex; flex-direction:column; justify-content:center; align-items:center; cursor:pointer; text-align:center; margin:1rem auto; max-width:580px; }
+  .mgrid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .mitem { padding:.7rem; background:var(--card); border:2px solid var(--bdr); border-radius:8px; cursor:pointer; margin-bottom:.5rem; }
+  .mitem.sel { border-color:var(--pri); background:var(--hi); font-weight:600; }
+  .mitem.ok { border-color:var(--ok); background:#dcfce7; color:#14532d; opacity:.7; }
+  canvas { background:#fff; border:1px solid var(--bdr); border-radius:10px; max-width:100%; cursor:crosshair; display:block; margin:.7rem auto; }
+  .svg-box { background:#fff; color:#1e293b; border:1px solid var(--bdr); border-radius:10px; padding:.8rem; margin:.7rem 0; overflow-x:auto; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Ekonomiks Master Interactive Reviewer</h1>
+  <button class="btn-sm" onclick="document.body.classList.toggle('dark')">🌓 Dark Mode</button>
+  <button class="btn-sm" onclick="dl()">💾 Download HTML Copy</button>
+</header>
+<nav>
+  <button class="tab active" onclick="st('n',this)">📖 Study Notes</button>
+  <button class="tab" onclick="st('f',this)">🗂️ Flashcards</button>
+  <button class="tab" onclick="st('c',this)">🧮 Computation</button>
+  <button class="tab" onclick="st('g',this)">📈 Graphing</button>
+  <button class="tab" onclick="st('m',this)">🔗 Matching</button>
+  <button class="tab" onclick="st('q',this)">📝 30-Item Quiz</button>
+</nav>
+<main>
+  <section id="n" class="sec active"></section>
+  <section id="f" class="sec"></section>
+  <section id="c" class="sec"></section>
+  <section id="g" class="sec"></section>
+  <section id="m" class="sec"></section>
+  <section id="q" class="sec"></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function st(id, b) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  $(id).classList.add('active'); b.classList.add('active');
+}
+function dl() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(Array.of(document.documentElement.outerHTML), {type:'text/html'}));
+  a.download = 'Ekonomiks_Master_Reviewer.html'; a.click();
+}
+function addCard(parent, title, cols, extraHtml) {
+  const c = document.createElement('div'); c.className = 'card';
+  const h = document.createElement('h3'); h.textContent = title; c.appendChild(h);
+  if (extraHtml) { const d = document.createElement('div'); d.innerHTML = extraHtml; c.appendChild(d); }
+  const g = document.createElement('div'); g.className = 'grid';
+  cols.forEach(col => {
+    const b = document.createElement('div'); b.className = 'box ' + (col.cls || '');
+    const h4 = document.createElement('h4'); h4.textContent = col.h; b.appendChild(h4);
+    if (col.p) { const p = document.createElement('p'); p.innerHTML = col.p; b.appendChild(p); }
+    const list = document.createElement(col.ord ? 'ol' : 'ul');
+    col.items.forEach(it => { const li = document.createElement('li'); li.innerHTML = it; list.appendChild(li); });
+    b.appendChild(list); g.appendChild(b);
+  });
+  c.appendChild(g); parent.appendChild(c);
+}
+
+const nSec = $('n');
+const flowSvg = '<div class="svg-box"><svg width="680" height="230" viewBox="0 0 680 230"><rect x="240" y="8" width="200" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="340" y="28" text-anchor="middle" font-size="12" font-weight="bold">PANLABAS NA SEKTOR</text><rect x="220" y="52" width="240" height="32" rx="6" fill="#e0f2fe" stroke="#0284c7"/><text x="340" y="72" text-anchor="middle" font-size="11" font-weight="bold">PAMILIHAN NG KALAKAL AT PAGLILINGKOD</text><rect x="265" y="98" width="150" height="32" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="340" y="118" text-anchor="middle" font-size="12" font-weight="bold">PAMAHALAAN</text><rect x="220" y="144" width="240" height="32" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="340" y="164" text-anchor="middle" font-size="11" font-weight="bold">PAMILIHAN NG SALIK NG PRODUKSIYON</text><rect x="240" y="190" width="200" height="32" rx="6" fill="#fee2e2" stroke="#dc2626"/><text x="340" y="210" text-anchor="middle" font-size="12" font-weight="bold">PAMILIHANG PINANSIYAL</text><rect x="20" y="85" width="140" height="60" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="2"/><text x="90" y="112" text-anchor="middle" font-size="12" font-weight="bold">BAHAY-KALAKAL</text><text x="90" y="128" text-anchor="middle" font-size="10">(Pabrika sa Kaliwa)</text><rect x="520" y="85" width="140" height="60" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="2"/><text x="590" y="112" text-anchor="middle" font-size="12" font-weight="bold">SAMBAHAYAN</text><text x="590" y="128" text-anchor="middle" font-size="10">(Bahay sa Kanan)</text><path d="M90 85 V24 H240" fill="none" stroke="#16a34a" stroke-width="2"/><text x="155" y="18" font-size="10" fill="#16a34a" font-weight="bold">Kita sa Export (Inflow)</text><path d="M590 85 V24 H440" fill="none" stroke="#dc2626" stroke-width="2"/><text x="515" y="18" font-size="10" fill="#dc2626" font-weight="bold">Gastos sa Import (Outflow)</text><path d="M590 145 V206 H440" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4"/><text x="515" y="222" font-size="10" fill="#dc2626" font-weight="bold">Pag-iimpok (Savings)</text><path d="M240 206 H90 V145" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5,4"/><text x="160" y="222" font-size="10" fill="#16a34a" font-weight="bold">Pamumuhunan (Investment)</text></svg></div>';
+
+addCard(nSec, '1. Ang Pambansang Ekonomiya at Paikot na Daloy (Circular Flow)', Array.of(
+  { h:'1. Dalawang Pangunahing Aktor', items:Array.of('<b>Bahay-Kalakal (Pabrika sa kaliwa):</b> Gumagawa at nagbebenta ng produkto at serbisyo.','<b>Sambahayan (Bahay sa kanan):</b> Kumukonsumo ng produkto at nagmamay-ari ng salik ng produksiyon (lupa, paggawa, kapital).') },
+  { cls:'g', h:'2. Pang-araw-araw na Ikot sa Gitna', items:Array.of('<b>Pamilihan ng Kalakal at Paglilingkod:</b> Nagbebenta ang bahay-kalakal ng tapos na produkto sa sambahayan; ang paggasta ng sambahayan ay bumabalik bilang kita.','<b>Pamilihan ng Salik ng Produksiyon:</b> Ibinibigay ng sambahayan ang lupa, lakas-paggawa, at kapital; nagbabayad ang bahay-kalakal ng sahod, upa, at tubo.') },
+  { h:'3. Papel ng Pamahalaan (Pinakagitnang Kahon)', items:Array.of('<b>Palaso PAPASOK sa Pamahalaan:</b> Nagbabayad ng buwis (tax) ang sambahayan at bahay-kalakal.','<b>Palaso PALABAS mula sa Pamahalaan:</b> Nagbibigay ng suweldo at transfer payments sa sambahayan, at bumibili ng produkto/serbisyo sa bahay-kalakal para sa proyektong pampubliko.') },
+  { cls:'r', h:'4. Panlabas na Daloy (Kanan patungong Kaliwa)', items:Array.of('<b>Pamilihang Pinansiyal:</b> Pag-iimpok (savings) ng sambahayan sa bangko ay ipinapahiram sa bahay-kalakal bilang pamumuhunan (investment).','<b>Panlabas na Sektor:</b> Pag-aangkat (Import) = paglabas ng pera mula sa sambahayan; Pagluluwas (Export) = pagpasok ng pera sa bahay-kalakal.') }
+), flowSvg);
+addCard(nSec, '2. Katangian at 7 Karapatan ng Matalinong Mamimili', Array.of(
+  { h:'5 Katangian ng Matalinong Mamimili', ord:1, items:Array.of('<b>Maayos Magbadyet:</b> Gumagawa ng listahan at badyet (hal. ₱1,500) upang maiwasan ang kakapusan at hindi lumampas sa kita.','<b>May Alternatibo:</b> Marunong humanap ng pamalit (hal. isda, manok, o tokwa kapag nagmahal ang karneng baboy).','<b>Makatuwiran:</b> Bumibili ng produktong siguradong ligtas, may kalidad, at matibay (hal. matibay na sapatos kaysa murang madaling masira).','<b>Mapanuri:</b> Sinisiyasat ang expiration date, ingredients, at nutrition facts sa leybel.','<b>Hindi Nagpapadala sa Anunsiyo:</b> Hindi madaling nadadala sa promo, patalastas, o endorser (hal. slimming tea/sabon na walang sapat na patunay).') },
+  { cls:'g', h:'7 Karapatan ng Mamimili (RA 7394)', ord:1, items:Array.of('<b>Karapatan sa Kaligtasan:</b> Ang produkto at serbisyo ay dapat ligtas gamitin.','<b>Karapatan sa Pagpili:</b> May kapasiyahang piliin ang produkto/serbisyong nais niya.','<b>Karapatan sa Impormasyon:</b> Karapatang magsuri ng leybel na naglalaman ng impormasyon.','<b>Karapatan sa Representasyon:</b> Proteksyon laban sa mapanlinlang, mali, o nakalilitong impormasyon.','<b>Karapatan sa Edukasyon:</b> Magkaroon ng kaalaman at kasanayan para maging matalinong mamimili.','<b>Karapatan sa Pagkakataong Marinig:</b> Ipahayag ang hinaing, reklamo, mungkahi, at opinyon.','<b>Karapatan sa Maayos at Malinis na Kapaligiran:</b> Mamuhay at mamili sa ligtas, maayos, at malinis na kapaligiran.') }
+));
+
+addCard(nSec, '3. Demand at Suplay (Batas, Schedule, Curve at 6 na Salik)', Array.of(
+  { h:'Demand (Inversely Related - Downward Sloping)', p:'<b>Batas ng Demand (Ceteris Paribus - walang ibang salik na nagbabago):</b> Mataas Presyo = Mababa Demand; Mababa Presyo = Mataas Demand. Gumuguhit ng downward sloping curve mula sa Demand Schedule.', ord:1, items:Array.of('<b>Populasyon:</b> Malaking populasyon = tataas demand; kaunti = bababa.','<b>Kita:</b> Mataas na kita = mas maraming kayang bilhin.','<b>Pansamantalang Uso:</b> Kapag nauuso (hal. Labubu), tataas demand.','<b>Presyo ng Pamalit (Substitute):</b> Tumaas presyo ng Coke = tataas demand sa Pepsi.','<b>Presyo ng Magkaugnay (Complementary):</b> Tumaas presyo ng gasolina = bababa demand sa kotse.','<b>Mga Inaasahang Pangyayari:</b> Inaasahang tataas presyo ng bigas = tataas demand ngayon.') },
+  { cls:'g', h:'Suplay (Directly Related - Upward Sloping)', p:'<b>Batas ng Suplay:</b> Mataas Presyo = Mataas Suplay; Mababa Presyo = Mababa Suplay. Gumuguhit ng upward sloping curve mula sa Supply Schedule.', ord:1, items:Array.of('<b>Bilang ng Nagtitinda/Prodyuser:</b> Dumami ang nagtitinda = tataas suplay.','<b>Malikhain sa Paggawa:</b> Napahusay ang paraan = mas maraming malilikha.','<b>Gastusin sa Produksiyon:</b> Mataas na gastos = bababa suplay.','<b>Panahon/Klima:</b> Magandang panahon = mataas suplay; masamang panahon = mababa.','<b>Ekspektasyon:</b> Inaasahang tataas presyo sa hinaharap = babawasan muna suplay ngayon.','<b>Subsidy:</b> Tulong-pinansyal ng pamahalaan sa prodyuser = tataas suplay.') }
+));
+
+addCard(nSec, '4. Interaksyon ng Demand at Supply, Disekwilibriyo at Price Control', Array.of(
+  { h:'Ekwilibriyo vs Disekwilibriyo', items:Array.of('<b>Ekwilibriyo:</b> Balanse o parehas ang Qd at Qs; nagkakasundo ang consumer at prodyuser sa iisang presyo.','<b>Disekwilibriyo:</b> Hindi balanse ang Qd at Qs (kabaligtaran ng ekwilibriyo).','<b>Shortage (Kakulangan):</b> Mataas ang demand ngunit mababa ang suplay (Labis na demand: Qd > Qs).','<b>Surplus (Kalabisan):</b> Mataas ang suplay ngunit mababa ang demand (Labis na suplay: Qs > Qd).') },
+  { cls:'r', h:'Price Control ng Pamahalaan', items:Array.of('<b>Price Ceiling:</b> Maximum price o price control sa <i>ibaba</i> ng P*; nakakatulong sa <b>Konsyumer</b> (nagdudulot ng Shortage).','<b>Floor Price:</b> Minimum price o price support sa <i>itaas</i> ng P*; nakakatulong sa <b>Prodyuser</b> (nagdudulot ng Surplus).') }
+));
+
+const mCard = document.createElement('div'); mCard.className = 'card';
+mCard.innerHTML = '<h3>5. Estruktura ng Pamilihan (Sistema ng ugnayan kung saan nagtatagpo ang prodyuser at konsyumer)</h3>';
+const tbl = document.createElement('table');
+const rows = Array.of(
+  Array.of('Katangian','Ganap na Kompetisyon (Palengke)','Monopolyo (Meralco)','Monopsonyo (Militar/AFP)','Oligopolyo (Shell)','Monopolistikong Kompetisyon (Unilever)'),
+  Array.of('<b>Dami ng Prodyuser</b>','Marami','Iisa','Marami (Iisa ang konsyumer)','Kaunti','Marami'),
+  Array.of('<b>Produkto</b>','Pare-pareho','Iisa lamang (walang kapalit)','Iisa lamang','Iisa o magkakatulad','Magkakatulad (may tatak)'),
+  Array.of('<b>Pagtakda ng Presyo</b>','Pamilihan','Nagbibili / Prodyuser','Konsyumer','Nagbibili / Prodyuser','Pamilihan / Tatak'),
+  Array.of('<b>Pakikilahok</b>','Madali','Masyadong mahirap','Masyadong mahirap','Mahirap','Madali'),
+  Array.of('<b>Patalastas</b>','Hindi kailangan','Wala hanggang limitado / no limit','Wala hanggang limitado / no limit','Kailangan','Kailangan')
+);
+rows.forEach((r, ri) => {
+  const tr = document.createElement('tr');
+  r.forEach(cell => { const td = document.createElement(ri===0?'th':'td'); td.innerHTML = cell; tr.appendChild(td); });
+  tbl.appendChild(tr);
+});
+mCard.appendChild(tbl); nSec.appendChild(mCard);
+$('f').innerHTML = '<div style="text-align:center"><select id="fcF" onchange="initFC()"><option value="All">Lahat ng Paksa</option><option value="Daloy">Paikot na Daloy</option><option value="Mamimili">Mamimili</option><option value="Demand">Demand & Suplay</option><option value="Pamilihan">Pamilihan</option></select><div class="fc" onclick="flipFC()"><small id="fcC" style="color:var(--pri);font-weight:700"></small><h3 id="fcT"></h3><small style="color:var(--muted)">(I-click para baliktarin)</small></div><button class="btn out" onclick="mvFC(-1)">⬅ Nakaraan</button><span id="fcN" style="margin:0 1rem;font-weight:700"></span><button class="btn" onclick="mvFC(1)">Susunod ➡</button></div>';
+const cards = Array.of(
+  {c:'Daloy',q:'Dalawang pangunahing aktor sa paikot na daloy',a:'Bahay-Kalakal (kaliwa) at Sambahayan (kanan).'},
+  {c:'Daloy',q:'Pag-iimpok (Savings) vs Pamumuhunan (Investment)',a:'Pag-iimpok ng sambahayan sa bangko ay nagiging pamumuhunan ng bahay-kalakal.'},
+  {c:'Daloy',q:'Pag-aangkat (Import) vs Pagluluwas (Export)',a:'Import = lumalabas ang pera mula sambahayan; Export = pumapasok ang pera sa bahay-kalakal.'},
+  {c:'Daloy',q:'Papel ng Pamahalaan sa paikot na daloy',a:'Nangongolekta ng buwis at nagbibigay ng suweldo, transfer payments, at proyektong pampubliko.'},
+  {c:'Mamimili',q:'Sinisiyasat ang expiration date, ingredients, at nutrition facts',a:'Mapanuri'},
+  {c:'Mamimili',q:'Bumibili ng isda o tokwa kapag nagmahal ang karneng baboy',a:'May Alternatibo'},
+  {c:'Mamimili',q:'Bumibili ng matibay na sapatos kaysa murang madaling masira',a:'Makatuwiran'},
+  {c:'Demand',q:'Ceteris Paribus',a:'Salitang Latin na nangangahulugang "Walang ibang salik na nagbabago".'},
+  {c:'Demand',q:'Tulong-pinansyal ng pamahalaan sa prodyuser',a:'Subsidy'},
+  {c:'Demand',q:'Maximum price sa ibaba ng P* (nakakatulong sa konsyumer)',a:'Price Ceiling (nagdudulot ng Shortage)'},
+  {c:'Demand',q:'Minimum price sa itaas ng P* (nakakatulong sa prodyuser)',a:'Floor Price (nagdudulot ng Surplus)'},
+  {c:'Pamilihan',q:'Iisa ang prodyuser at walang kapalit ang produkto (Meralco)',a:'Monopolyo'},
+  {c:'Pamilihan',q:'Marami ang prodyuser ngunit iisa ang konsyumer (Militar)',a:'Monopsonyo'},
+  {c:'Pamilihan',q:'Kaunti ang prodyuser ng magkakatulad na produkto (Shell)',a:'Oligopolyo'}
+);
+let curC=Array.of(), fi=0, fl=false;
+function initFC(){ const v=$('fcF').value; curC=v==='All'?cards.slice():cards.filter(x=>x.c===v); fi=0; fl=false; renFC(); }
+function renFC(){ $('fcC').textContent=curC.at(fi).c; $('fcT').textContent=fl?curC.at(fi).a:curC.at(fi).q; $('fcN').textContent=(fi+1)+'/'+curC.length; }
+function flipFC(){ fl=!fl; renFC(); }
+function mvFC(d){ fi=(fi+d+curC.length)%curC.length; fl=false; renFC(); }
+
+$('c').innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">🧮 Original Computation Generator</h3><button class="btn" onclick="genC()">🔄 Bagong Equation</button></div><p id="cEq" style="font-size:1.1rem;font-weight:700;color:var(--pri)"></p><table><thead><tr><th>Presyo (P)</th><th>Qd</th><th>Qs</th><th>Sitwasyon</th></tr></thead><tbody id="cBd"></tbody></table><div style="margin-top:1rem"><b>P*:</b> <input type="number" id="pS" style="width:80px"> <b>Q*:</b> <input type="number" id="qS" style="width:80px"> <button class="btn ok" onclick="chkC()">✅ I-check</button></div><p id="cFb" style="font-weight:700"></p></div>';
+let cd={};
+function genC(){
+  const b=Array.of(2,4,5).at(Math.floor(Math.random()*3)), d=Array.of(2,3,5).at(Math.floor(Math.random()*3)), pS=Array.of(10,15,20,25,30).at(Math.floor(Math.random()*5)), qS=Array.of(40,50,60,80).at(Math.floor(Math.random()*4));
+  const a=qS+b*pS, c=qS-d*pS, ps=Array.of(pS-10,pS-5,pS,pS+5,pS+10).filter(p=>p>0); cd={a,b,c,d,pS,qS,ps};
+  $('cEq').textContent='Demand: Qd = '+a+' - '+b+'P   |   Suplay: Qs = '+c+' + '+d+'P';
+  $('cBd').innerHTML=ps.map((p,i)=>'<tr><td><b>₱'+p+'</b></td><td><input type="number" id="d_'+i+'" style="width:75px"></td><td><input type="number" id="s_'+i+'" style="width:75px"></td><td><select id="t_'+i+'"><option value="">--</option><option>Shortage</option><option>Ekwilibriyo</option><option>Surplus</option></select></td></tr>').join('');
+  $('pS').value=''; $('qS').value=''; $('cFb').textContent='';
+}
+function chkC(){
+  let sc=0, tot=cd.ps.length*3+2;
+  cd.ps.forEach((p,i)=>{
+    const qd=cd.a-cd.b*p, qs=cd.c+cd.d*p, st=qd>qs?'Shortage':(qs>qd?'Surplus':'Ekwilibriyo');
+    if(+$('d_'+i).value===qd) sc++; if(+$('s_'+i).value===qs) sc++; if($('t_'+i).value===st) sc++;
+  });
+  if(+$('pS').value===cd.pS) sc++; if(+$('qS').value===cd.qS) sc++;
+  $('cFb').textContent='Iskor: '+sc+'/'+tot+' | Tamang Ekwilibriyo: P* = ₱'+cd.pS+', Q* = '+cd.qS;
+}
+
+$('g').innerHTML = '<div class="card"><button class="btn" onclick="setG(1)">Mode 1: Plot Demand & Supply</button><button class="btn out" onclick="setG(2)">Mode 2: Tukuyin Surplus, Shortage & Price Control</button><button class="btn ok" onclick="rstG()">🔄 Reset</button><p id="gP" style="font-weight:700;color:var(--pri)"></p><canvas id="cv" width="500" height="350"></canvas><p id="gS" style="font-weight:700;text-align:center"></p></div>';
+let gm=1, gt={}, pts=Array.of(); const cv=$('cv'), ctx=cv.getContext('2d');
+function setG(m){ gm=m; rstG(); }
+function rstG(){
+  pts=Array.of(); ctx.clearRect(0,0,500,350); ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1;
+  for(let i=1;i<=5;i++){ let x=60+i*80,y=300-i*50; ctx.beginPath();ctx.moveTo(x,30);ctx.lineTo(x,300);ctx.stroke(); ctx.beginPath();ctx.moveTo(60,y);ctx.lineTo(470,y);ctx.stroke(); ctx.fillStyle='#334155';ctx.fillText(i*20,x-8,318);ctx.fillText('₱'+(i*10),25,y+4); }
+  ctx.strokeStyle='#0f172a'; ctx.lineWidth=2; ctx.beginPath();ctx.moveTo(60,20);ctx.lineTo(60,300);ctx.lineTo(480,300);ctx.stroke();
+  if(gm===1){ $('gP').textContent='Mode 1: I-click ang 8 punto para i-plot ang Demand (P40=20, P30=40, P20=60, P10=80) at Supply (P10=20, P20=40, P30=60, P40=80).'; $('gS').textContent='0 / 8 puntos'; }
+  else {
+    drawCurves();
+    const ts=Array.of({n:'SURPLUS (Kalabisan)',f:p=>p>26},{n:'SHORTAGE (Kakulangan)',f:p=>p<24},{n:'FLOOR PRICE (itaas ng P*)',f:p=>p>26},{n:'PRICE CEILING (ibaba ng P*)',f:p=>p<24});
+    gt=ts.at(Math.floor(Math.random()*ts.length)); $('gP').textContent='Mode 2: I-click kung saang bahagi ang: '+gt.n; $('gS').textContent='Hint: Ekwilibriyo P* = ₱25';
+  }
+}
+function drawCurves(){
+  ctx.strokeStyle='#2563eb';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(140,100);ctx.lineTo(380,250);ctx.stroke();ctx.fillStyle='#2563eb';ctx.fillText('Demand',385,255);
+  ctx.strokeStyle='#16a34a';ctx.beginPath();ctx.moveTo(140,250);ctx.lineTo(380,100);ctx.stroke();ctx.fillStyle='#16a34a';ctx.fillText('Supply',385,100);
+  ctx.setLineDash(Array.of(5,5));ctx.strokeStyle='#64748b';ctx.beginPath();ctx.moveTo(60,175);ctx.lineTo(260,175);ctx.stroke();ctx.setLineDash(Array.of());ctx.fillStyle='#000';ctx.fillText('P*=₱25',265,178);
+}
+cv.onclick = e => {
+  const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*(500/r.width), y=(e.clientY-r.top)*(350/r.height), p=Math.round((300-y)/5);
+  if(gm===1){ ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill(); pts.push(1); if(pts.length>=8){drawCurves();$('gS').textContent='✅ Kumpleto na ang Demand at Supply curves!';}else $('gS').textContent=pts.length+' / 8 puntos'; }
+  else { ctx.fillStyle=gt.f(p)?'#16a34a':'#dc2626';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill(); $('gS').textContent=gt.f(p)?'✅ Tama! (₱'+p+')':'❌ Mali (₱'+p+'). Subukan muli!'; }
+};
+$('m').innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between"><h3 style="margin:0">🔗 Matching Game</h3><button class="btn" onclick="genM()">🔄 Bagong Set</button></div><div class="mgrid" style="margin-top:.8rem"><div id="mL"></div><div id="mR"></div></div><p id="mS" style="font-weight:700;color:var(--ok);text-align:center"></p></div>';
+const mb=Array.of({t:'Bahay-Kalakal',d:'Gumagawa at nagbebenta ng produkto (pabrika sa kaliwa).'},{t:'Sambahayan',d:'Kumukonsumo at may-ari ng salik ng produksiyon.'},{t:'Pag-iimpok',d:'Kita ng sambahayan na napupunta sa bangko.'},{t:'Pamumuhunan',d:'Hiniram na pondo ng bahay-kalakal upang palaguin ang negosyo.'},{t:'Pag-aangkat (Import)',d:'Pagbili ng produkto mula sa ibang bansa.'},{t:'Pagluluwas (Export)',d:'Pagbebenta ng lokal na produkto sa ibang bansa.'},{t:'Ceteris Paribus',d:'Walang ibang salik na nagbabago maliban sa presyo.'},{t:'Price Ceiling',d:'Maximum price sa ibaba ng P* (para sa konsyumer).'},{t:'Floor Price',d:'Minimum price sa itaas ng P* (para sa prodyuser).'},{t:'Monopsonyo',d:'Marami ang prodyuser ngunit iisa ang konsyumer.'});
+let sT=null, mc=0;
+function genM(){
+  sT=null; mc=0; $('mS').textContent=''; const sub=mb.slice().sort(()=>Math.random()-.5).slice(0,5);
+  $('mL').innerHTML=sub.slice().sort(()=>Math.random()-.5).map(x=>'<div class="mitem" data-v="'+x.t+'" onclick="pL(this)">'+x.t+'</div>').join('');
+  $('mR').innerHTML=sub.slice().sort(()=>Math.random()-.5).map(x=>'<div class="mitem" data-v="'+x.t+'" onclick="pR(this)">'+x.d+'</div>').join('');
+}
+function pL(el){ if(el.classList.contains('ok'))return; document.querySelectorAll('#mL .mitem').forEach(i=>i.classList.remove('sel')); el.classList.add('sel'); sT=el; }
+function pR(el){ if(!sT||el.classList.contains('ok'))return; if(sT.dataset.v===el.dataset.v){ sT.classList.remove('sel');sT.classList.add('ok');el.classList.add('ok');sT=null;mc++; if(mc===5)$('mS').textContent='🎉 Tapos na! Pindutin ang Bagong Set.'; } else { el.style.borderColor='#dc2626'; setTimeout(()=>el.style.borderColor='',350); } }
+
+const qSec = $('q');
+const qBox = document.createElement('div'); qBox.className = 'card';
+const qHead = document.createElement('div'); qHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center';
+const qTitle = document.createElement('h3'); qTitle.style.margin = '0'; qTitle.textContent = '📝 30-Item 4-in-1 Practice Exam';
+const qNewBtn = document.createElement('button'); qNewBtn.className = 'btn'; qNewBtn.textContent = '🔄 Bagong Exam'; qNewBtn.onclick = genQ;
+qHead.append(qTitle, qNewBtn);
+const qBody = document.createElement('div'); qBody.style.marginTop = '1rem';
+const qSubBtn = document.createElement('button'); qSubBtn.className = 'btn ok'; qSubBtn.textContent = '✅ Ipasa at Tingnan ang Iskor'; qSubBtn.onclick = grdQ;
+const qScore = document.createElement('h3');
+qBox.append(qHead, qBody, qSubBtn, qScore); qSec.appendChild(qBox);
+
+let qa = Array.of();
+function genQ() {
+  qa = Array.of(); qBody.innerHTML = ''; qScore.textContent = '';
+  const p1 = Array.of(10, 20, 30).at(Math.floor(Math.random() * 3)), a1 = 100 + p1 * 2, c1 = 20 + p1 * 2;
+  const p2 = Array.of(15, 25, 35).at(Math.floor(Math.random() * 3)), a2 = 150 + p2 * 3, c2 = 30 + p2 * 3;
+  const p3 = Array.of(10, 15, 20).at(Math.floor(Math.random() * 3)), q3 = 80 - 2 * p3;
+  const p4 = Array.of(10, 15, 20).at(Math.floor(Math.random() * 3)), qs4 = 20 + 4 * p4;
+
+  const qs = Array.of(
+    { t:'Multiple Choice', q:'1. Aling sektor ang nasa kaliwa (pabrika) na gumagawa ng produkto?', o:Array.of('Sambahayan','Bahay-Kalakal','Pamahalaan'), a:'Bahay-Kalakal' },
+    { t:'Multiple Choice', q:'2. Saan napupunta ang kita ng sambahayan na hindi ginastos?', o:Array.of('Pamilihang Pinansiyal','Panlabas na Sektor','Pamilihan ng Salik'), a:'Pamilihang Pinansiyal' },
+    { t:'Multiple Choice', q:'3. Anong nangyayari sa daloy ng pera kapag bumibili tayo ng imported goods?', o:Array.of('Pumapasok sa bahay-kalakal','Lumalabas mula sa sambahayan','Napupunta sa buwis'), a:'Lumalabas mula sa sambahayan' },
+    { t:'Multiple Choice', q:'4. Bumili ng isda at tokwa si Mang Tonyo nang magmahal ang baboy. Anong katangian ito?', o:Array.of('Mapanuri','May Alternatibo','Makatuwiran'), a:'May Alternatibo' },
+    { t:'Multiple Choice', q:'5. Sinuri ni Maria ang expiration date at nutrition facts bago bumili. Anong katangian ito?', o:Array.of('Mapanuri','Maayos Magbadyet','Hindi nagpapadala sa anunsiyo'), a:'Mapanuri' },
+    { t:'Multiple Choice', q:'6. Karapatang ipahayag ang hinaing, reklamo, at mungkahi ng mamimili:', o:Array.of('Karapatan sa Pagpili','Karapatan sa Edukasyon','Karapatan sa Pagkakataong Marinig'), a:'Karapatan sa Pagkakataong Marinig' },
+    { t:'Multiple Choice', q:'7. Kapag nagmahal ang Coke, tumaas ang demand sa Pepsi. Anong salik ito?', o:Array.of('Presyo ng Pamalit','Presyo ng Magkaugnay','Populasyon'), a:'Presyo ng Pamalit' },
+    { t:'Multiple Choice', q:'8. Kapag nagmahal ang gasolina, bumaba ang demand sa kotse. Anong salik ito?', o:Array.of('Presyo ng Pamalit','Presyo ng Magkaugnay','Pansamantalang Uso'), a:'Presyo ng Magkaugnay' },
+    { t:'Multiple Choice', q:'9. Sa anong estruktura IISA lamang ang prodyuser at walang malapit na kapalit?', o:Array.of('Monopolyo','Monopsonyo','Oligopolyo'), a:'Monopolyo' },
+    { t:'Multiple Choice', q:'10. Sa anong estruktura IISA lamang ang konsyumer (hal. Militar)?', o:Array.of('Monopolyo','Monopsonyo','Ganap na Kompetisyon'), a:'Monopsonyo' },
+    { t:'Tama o Mali', q:'11. Ang Sambahayan ang nagmamay-ari ng lupa, paggawa, at kapital.', o:Array.of('Tama','Mali'), a:'Tama' },
+    { t:'Tama o Mali', q:'12. Ang pagluluwas (export) ay nagpapalabas ng pera mula sa bansa.', o:Array.of('Tama','Mali'), a:'Mali' },
+    { t:'Tama o Mali', q:'13. Ang Demand Curve ay iginuguhit nang downward sloping.', o:Array.of('Tama','Mali'), a:'Tama' },
+    { t:'Tama o Mali', q:'14. Kapag mataas ang gastusin sa produksiyon, tumataas ang suplay.', o:Array.of('Tama','Mali'), a:'Mali' },
+    { t:'Tama o Mali', q:'15. Ang Price Ceiling ay itinatakda upang tulungan ang mga konsyumer.', o:Array.of('Tama','Mali'), a:'Tama' },
+    { t:'Tama o Mali', q:'16. Ang Floor Price ay nagdudulot ng Surplus kapag itinakda sa itaas ng ekwilibriyo.', o:Array.of('Tama','Mali'), a:'Tama' },
+    { t:'Tama o Mali', q:'17. Sa Ganap na Kompetisyon, kailangang-kailangan ang magastos na patalastas.', o:Array.of('Tama','Mali'), a:'Mali' },
+    { t:'Tama o Mali', q:'18. Sa Oligopolyo, kaunti lamang ang malalaking prodyuser (hal. Shell).', o:Array.of('Tama','Mali'), a:'Tama' },
+    { t:'Identification', q:'19. Pamilihan kung saan ibinibigay ng sambahayan ang lupa, paggawa, at kapital:', a:'pamilihan ng salik ng produksiyon' },
+    { t:'Identification', q:'20. Ibinabayad ng sambahayan at bahay-kalakal papasok sa pamahalaan:', a:'buwis' },
+    { t:'Identification', q:'21. Tawag sa paggamit ng bangko sa naimpok na pera upang ipahiram sa bahay-kalakal:', a:'pamumuhunan' },
+    { t:'Identification', q:'22. Salitang Latin na nangangahulugang "Walang ibang salik na nagbabago":', a:'ceteris paribus' },
+    { t:'Identification', q:'23. Tulong-pinansyal na ibinibigay ng pamahalaan sa prodyuser upang dumami ang suplay:', a:'subsidy' },
+    { t:'Identification', q:'24. Sitwasyon kung saan mas mataas ang demand kaysa sa suplay (labis na demand):', a:'shortage' },
+    { t:'Identification', q:'25. Sitwasyon kung saan balanse at nagkakasundo ang Qd at Qs sa iisang presyo:', a:'ekwilibriyo' },
+    { t:'Identification', q:'26. Sistema ng ugnayan kung saan nagtatagpo ang prodyuser at konsyumer:', a:'pamilihan' },
+    { t:'Computation', q:'27. Kung Qd = ' + a1 + ' - 2P at Qs = ' + c1 + ' + 2P, ano ang Ekwilibriyong Presyo (P*)? (Numero lang)', a:String(p1) },
+    { t:'Computation', q:'28. Kung Qd = ' + a2 + ' - 3P at Qs = ' + c2 + ' + 3P, ano ang Ekwilibriyong Presyo (P*)? (Numero lang)', a:String(p2) },
+    { t:'Computation', q:'29. Gamit ang Qd = 80 - 2P, ilan ang Qd kung ang Presyo (P) = ₱' + p3 + '? (Numero lang)', a:String(q3) },
+    { t:'Computation', q:'30. Gamit ang Qs = 20 + 4P, ilan ang Qs kung ang Presyo (P) = ₱' + p4 + '? (Numero lang)', a:String(qs4) }
+  );
+
+  qs.forEach((x, i) => {
+    qa.push(x);
+    const card = document.createElement('div'); card.className = 'card';
+    const tag = document.createElement('small'); tag.style.cssText = 'color:var(--pri);font-weight:700'; tag.textContent = x.t;
+    const prompt = document.createElement('p'); prompt.style.fontWeight = '700'; prompt.textContent = x.q;
+    card.append(tag, prompt);
+    if (x.o) {
+      x.o.forEach(opt => {
+        const lbl = document.createElement('label'); lbl.style.display = 'block';
+        const rad = document.createElement('input'); rad.type = 'radio'; rad.name = 'q' + i; rad.value = opt;
+        lbl.append(rad, ' ' + opt); card.appendChild(lbl);
+      });
+    } else {
+      const inp = document.createElement('input'); inp.type = 'text'; inp.id = 'qt' + i; inp.placeholder = 'Isulat ang sagot...';
+      card.appendChild(inp);
+    }
+    const fb = document.createElement('div'); fb.id = 'qf' + i; fb.style.cssText = 'font-weight:700;margin-top:.3rem';
+    card.appendChild(fb); qBody.appendChild(card);
+  });
+}
+
+function grdQ() {
+  let sc = 0;
+  qa.forEach((x, i) => {
+    const v = x.o ? (document.querySelector('input[name="q' + i + '"]:checked')?.value || '') : $('qt' + i).value.trim().toLowerCase();
+    const ok = v.toLowerCase() === x.a.toLowerCase();
+    if (ok) sc++;
+    const fb = $('qf' + i);
+    fb.style.color = ok ? '#16a34a' : '#dc2626';
+    fb.textContent = ok ? '✅ Tama!' : '❌ Sagot: ' + x.a;
+  });
+  qScore.textContent = 'Kabuuang Iskor: ' + sc + ' / ' + qa.length;
+}
+
+initFC(); genC(); rstG(); genM(); genQ();
+</script>
+</body>
+</html>
